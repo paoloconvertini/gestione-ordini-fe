@@ -5,7 +5,7 @@
       <p *ngIf="filtroStato !== 'DA_FATTURARE'">Condizioni di pagamento, raggruppate per venditore e ordine.</p></div>
     <div class="azioni">
       <button mat-stroked-button routerLink="/dashboard"><mat-icon>arrow_back</mat-icon>Dashboard</button>
-      <button mat-stroked-button [disabled]="loading" (click)="carica()"><mat-icon>refresh</mat-icon>Aggiorna lista</button>
+      <button mat-stroked-button [disabled]="loading || aggiornamentoInCorso" (click)="aggiornaLista()"><mat-icon>refresh</mat-icon>Aggiorna lista</button>
     </div>
   </header>
   <p class="ultimo-controllo">Risultati dell’ultima verifica delle condizioni di pagamento.
@@ -31,9 +31,10 @@
   </div>
   <p *ngIf="erroreVenditori" role="status">Nomi venditori non disponibili: restano visibili i codici.</p>
   <p *ngIf="loading" role="status">Caricamento…</p>
+  <p *ngIf="aggiornamentoInCorso" role="status">Aggiornamento delle condizioni di pagamento in corso…</p>
   <p *ngIf="errore" class="errore" role="alert">{{errore}}</p>
-  <p *ngIf="!loading && !errore && !gruppi.length" class="vuoto">{{filtroStato === 'DA_FATTURARE' ? 'Nessun ordine da fatturare oggi.' : 'Nessuna scadenza per i filtri selezionati.'}}</p>
-  <section *ngFor="let gruppo of gruppi" class="venditore" [attr.aria-busy]="loading">
+  <p *ngIf="!loading && !aggiornamentoInCorso && !errore && !gruppi.length" class="vuoto">{{filtroStato === 'DA_FATTURARE' ? 'Nessun ordine da fatturare oggi.' : 'Nessuna scadenza per i filtri selezionati.'}}</p>
+  <section *ngFor="let gruppo of gruppi" class="venditore" [attr.aria-busy]="loading || aggiornamentoInCorso">
     <h2>{{gruppo.nome}} <small>{{gruppo.codice}}</small></h2>
     <article *ngFor="let ordine of gruppo.ordini" class="ordine">
       <div class="ordine-header">

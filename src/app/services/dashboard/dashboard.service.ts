@@ -4,6 +4,10 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
+export interface StatoAggiornamentoPagamenti {
+  stato: 'IN_ATTESA' | 'IN_CORSO' | 'COMPLETATO' | 'FALLITO';
+}
+
 export interface DashboardCarico {
   anno: number;
   serie: string;
@@ -60,6 +64,14 @@ export class DashboardService {
 
   pagamenti(): Observable<PagamentoOrdine[]> {
     return this.http.get<PagamentoOrdine[]>(environment.baseUrl + 'dashboard/pagamenti');
+  }
+
+  avviaAggiornamentoPagamenti(): Observable<StatoAggiornamentoPagamenti> {
+    return this.http.post<StatoAggiornamentoPagamenti>(environment.baseUrl + 'dashboard/pagamenti/aggiornamento', null);
+  }
+
+  statoAggiornamentoPagamenti(): Observable<StatoAggiornamentoPagamenti> {
+    return this.http.get<StatoAggiornamentoPagamenti>(environment.baseUrl + 'dashboard/pagamenti/aggiornamento');
   }
 
   get(): Observable<Dashboard> {

@@ -1,6 +1,6 @@
 import {Component, OnInit} from '@angular/core';
 import {ActivatedRoute} from '@angular/router';
-import {takeUntil} from 'rxjs';
+import {exhaustMap, filter, of, switchMap, take, takeUntil, timer} from 'rxjs';
 import {BaseComponent} from '../baseComponent';
 import {DashboardService} from '../../services/dashboard/dashboard.service';
 import {PagamentoOrdine} from '../../models/pagamento-ordine';
@@ -22,6 +22,7 @@ export class ModalitaPagamentoComponent extends BaseComponent implements OnInit 
   filtroVenditore = '';
   filtroStato = 'DA_FATTURARE';
   loading = false;
+  aggiornamentoInCorso = false;
   errore = '';
   erroreVenditori = false;
   ultimoControllo: string | null = null;
@@ -54,6 +55,30 @@ export class ModalitaPagamentoComponent extends BaseComponent implements OnInit 
     this.service.pagamenti().pipe(takeUntil(this.ngUnsubscribe)).subscribe({
       next: righe => this.ricevi(righe),
       error: () => { this.errore = 'Impossibile caricare le scadenze. Riprova.'; this.loading = false; }
+    });
+  }
+
+  aggiornaLista(): void {
+    if (this.aggiornamentoInCorso || this.loading) return;
+    this.aggiornamentoInCorso = true;
+    this.errore = '';
+    this.service.avviaAggiornamentoPagamenti().pipe(
+      switchMap(esito => esito.stato === 'IN_CORSO' ? timer(2000, 2000).pipe(
+        exhaustMap(() => this.service.statoAggiornamentoPagamenti()),
+        filter(risposta => risposta.stato !== 'IN_CORSO'),
+        take(1)
+      ) : of(esito)),
+      takeUntil(this.ngUnsubscribe)
+    ).subscribe({
+      next: esito => {
+        this.aggiornamentoInCorso = false;
+        if (esito.stato === 'COMPLETATO') this.carica();
+        else this.errore = 'Aggiornamento delle scadenze non riuscito. Riprova.';
+      },
+      error: () => {
+        this.aggiornamentoInCorso = false;
+        this.errore = 'Impossibile verificare l’aggiornamento delle scadenze. Riprova.';
+      }
     });
   }
 

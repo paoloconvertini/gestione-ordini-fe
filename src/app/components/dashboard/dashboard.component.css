@@ -25,6 +25,17 @@ h1 { font-size: 32px; font-weight: 650; letter-spacing: -1px; margin: 0 0 10px; 
 .counter-card p { font-size: 12px; color: #7b8898; line-height: 1.6; min-height: 38px; }
 .counter-link { margin-top: 20px; padding-top: 16px; border-top: 1px solid #edf1f5; display: flex; align-items: center; justify-content: space-between; color: var(--accent); font-size: 12px; font-weight: 600; }
 .counter-link mat-icon { font-size: 17px; width: 17px; height: 17px; }
+.pagamenti-card { cursor: default; }
+.pagamenti-link { display: block; color: inherit; text-decoration: none; }
+.pagamenti-anomalie {
+  display: flex; align-items: center; gap: 8px; margin-top: 14px; padding: 10px 12px;
+  border-radius: 8px; background: #fceeed; color: #8d2f30; font-size: 13px; font-weight: 650;
+  text-decoration: none;
+}
+.pagamenti-anomalie span { flex: 1; }
+.pagamenti-anomalie mat-icon { font-size: 18px; width: 18px; height: 18px; flex: 0 0 18px; }
+.pagamenti-anomalie:hover { text-decoration: underline; }
+.pagamenti-card a:focus-visible { outline: 3px solid #237b89; outline-offset: 3px; }
 .shortcuts { margin-top: 40px; }
 .shortcut-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 14px; }
 .shortcut-grid a { display: flex; align-items: center; gap: 16px; padding: 20px; background: white; border: 1px solid #e0e7ed; border-radius: 12px; text-decoration: none; color: #516176; }

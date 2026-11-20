@@ -130,4 +130,21 @@ describe('DashboardComponent: contenuto visibile', () => {
     expect(content.querySelectorAll('.pending-order').length).toBe(1);
     expect(content.textContent).not.toContain('Archiviati senza firma');
   });
+
+  it('segnala le anomalie anche con zero ordini da fatturare e apre il filtro dedicato', () => {
+    const content = fixture.nativeElement as HTMLElement;
+    expect(content.querySelector('.pagamenti-card')).toBeNull();
+    const dati = fixture.componentInstance.data!;
+    fixture.componentInstance.data = {...dati, fattureDaEmettere: 0, anomaliePagamento: 1};
+    fixture.detectChanges();
+
+    const avviso = content.querySelector('.pagamenti-anomalie');
+    expect(avviso?.textContent).toContain('1 ordine da verificare');
+    expect(avviso?.getAttribute('href')).toBe('/modalita-pagamento?stato=ANOMALIA');
+    expect(content.querySelector('.pagamenti-link')?.getAttribute('href')).toBe('/modalita-pagamento');
+
+    fixture.componentInstance.data = {...dati, fattureDaEmettere: 0, anomaliePagamento: 0};
+    fixture.detectChanges();
+    expect(content.querySelector('.pagamenti-anomalie')).toBeNull();
+  });
 });
