@@ -33,6 +33,7 @@ import {GestioneMotiviComponent} from "./components/showroom/gestione-motivi/ges
 import {AttivitaMontaggioComponent} from "./components/attivita-montaggio/attivita-montaggio.component";
 import {AgendaAppuntamentiComponent} from "./components/agenda-appuntamenti/agenda-appuntamenti.component";
 
+import { RiordinoMagazzinoComponent } from './components/riordino-magazzino/riordino-magazzino.component';
 import { PrezziArticoliComponent } from './components/prezzi-articoli/prezzi-articoli.component';
 
 import { DashboardComponent } from './components/dashboard/dashboard.component';
@@ -42,6 +43,7 @@ const routes: Routes = [
   {path: 'dashboard-articoli/:tipo', canActivate: [AuthGuard], data: {permission: 'ordini_clienti.view'}, component: OrdiniNoteDaOrdinareComponent},
   {path: 'ordini-note-da-ordinare', canActivate: [AuthGuard], data: {permission: 'ordini_clienti.view'}, component: OrdiniNoteDaOrdinareComponent},
   { path: 'dashboard', canActivate: [AuthGuard], component: DashboardComponent },
+  {path: 'riordino-magazzino', canActivate: [AuthGuard], data: {permission: 'riordino_magazzino.view'}, component: RiordinoMagazzinoComponent},
   {
     path: 'prezzi-articoli',
     canActivate: [AuthGuard],

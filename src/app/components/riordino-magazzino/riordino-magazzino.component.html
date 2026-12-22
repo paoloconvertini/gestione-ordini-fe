@@ -1,0 +1,102 @@
+<main>
+  <header><span>Acquisti</span><h1>Reintegro scorte</h1>
+    <p>Confronta gli scarichi del periodo con la giacenza di tutti i magazzini e gli ordini ancora in arrivo.</p>
+  </header>
+  <mat-card>
+    <form (ngSubmit)="cerca()">
+      <div class="campi">
+        <div class="campo">
+          <label for="riordino-fornitore">Fornitore</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-icon matPrefix>search</mat-icon>
+            <input matInput id="riordino-fornitore" name="fornitore" placeholder="Cerca nome o codice" autocomplete="off"
+                   [matAutocomplete]="lista" [ngModel]="filtro" (ngModelChange)="cambiaFornitore($event)"
+                   [disabled]="occupato || !!situazione">
+            <mat-autocomplete #lista="matAutocomplete" [displayWith]="nome">
+              <mat-option *ngFor="let f of suggerimenti" [value]="f">{{nome(f)}}</mat-option>
+              <mat-option *ngIf="!suggerimenti.length" disabled>Nessun fornitore trovato</mat-option>
+            </mat-autocomplete>
+          </mat-form-field>
+        </div>
+        <div class="campo">
+          <label id="riordino-periodo">Periodo</label>
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-select name="mesi" aria-labelledby="riordino-periodo" [(ngModel)]="mesi" [disabled]="occupato || !!situazione">
+              <mat-option *ngFor="let n of periodi" [value]="n">{{n}} mesi</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
+      <div class="azioni">
+        <button mat-raised-button color="primary" type="submit" [disabled]="!fornitore || occupato || !!situazione">Cerca articoli</button>
+        <button mat-stroked-button type="button" class="nuova" [disabled]="occupato" (click)="nuovaRicerca()">
+          <mat-icon>restart_alt</mat-icon> Nuova ricerca
+        </button>
+      </div>
+    </form>
+  </mat-card>
+  <p *ngIf="occupato" role="status">Operazione in corso…</p>
+  <p *ngIf="esito" class="esito" role="status">{{esito}}</p>
+  <p *ngIf="errore" class="errore" role="alert">{{errore}}</p>
+  <section *ngIf="situazione as s">
+    <div class="filtri">
+      <div><h2>{{nome(filtro)}}</h2>{{visibili.length}} articoli · Dal {{s.dal | date:'dd/MM/yyyy'}} al {{s.al | date:'dd/MM/yyyy'}}</div>
+      <mat-checkbox [(ngModel)]="senzaScarichi" (change)="mostraSenzaScarichi($event.checked)" [disabled]="occupato">Mostra anche senza scarichi</mat-checkbox>
+      <mat-checkbox [(ngModel)]="soloProposte" (change)="filtra()" [disabled]="occupato">Solo da riordinare</mat-checkbox>
+    </div>
+    <p *ngIf="!visibili.length">Nessun articolo con questi filtri.</p>
+    <div class="tabella" *ngIf="visibili.length">
+      <table>
+        <thead><tr><th>Includi</th><th>Articolo</th><th>UM</th><th>Carichi</th><th>Scarichi</th><th>Giacenza</th><th>In arrivo</th><th>Da ordinare</th></tr></thead>
+        <tbody>
+        <tr *ngFor="let a of visibili | slice:pagina*dimensione:(pagina+1)*dimensione" [class.scelto]="a.selezionato">
+          <td><mat-checkbox [aria-label]="'Includi '+a.codice" [(ngModel)]="a.selezionato" [disabled]="occupato" (change)="aggiornaSelezione()"></mat-checkbox></td>
+          <td><strong>{{a.descrizione}}</strong><small>{{a.codice}}</small></td>
+          <td>{{a.unita}}</td><td>{{a.carichi | number:'1.0-3'}}</td><td>{{a.scarichi | number:'1.0-3'}}</td>
+          <td [class.errore]="a.giacenza < 0">{{a.giacenza | number:'1.0-3'}}</td>
+          <td><button mat-button color="primary" *ngIf="a.ordini.length; else zero"
+                      (click)="dettaglio=a; dialog.open(arrivi,{width:'560px'})">{{a.inArrivo | number:'1.0-3'}} <mat-icon>expand_more</mat-icon></button>
+            <ng-template #zero>0</ng-template></td>
+          <td><input type="number" min="0" step="0.001" [attr.aria-label]="'Quantità '+a.codice" [ngModel]="a.quantita"
+                     (ngModelChange)="modifica(a,$event)" [disabled]="occupato" [class.invalido]="a.selezionato && !valida(a)">
+            <small *ngIf="a.quantita !== a.proposta">Proposta {{a.proposta | number:'1.0-3'}}</small></td>
+        </tr>
+        </tbody>
+      </table>
+    </div>
+    <mat-paginator *ngIf="visibili.length > 50" [length]="visibili.length" [pageIndex]="pagina" [pageSize]="dimensione"
+                   [pageSizeOptions]="[50,100,200]" (page)="pagina=$event.pageIndex; dimensione=$event.pageSize"></mat-paginator>
+    <footer>
+      <div><strong>{{selezione.length}} articoli selezionati</strong>
+        <small *ngIf="!selezione.length || puoCreare">Proposta = scarichi − giacenza − in arrivo. Le righe nascoste dai filtri sono escluse.</small>
+        <small class="errore" *ngIf="selezione.length && !puoCreare && !occupato">Inserisci quantità positive con massimo tre decimali.</small>
+      </div>
+      <button mat-raised-button color="primary" (click)="riepilogo(conferma)" [disabled]="!puoCreare">Rivedi ordine</button>
+    </footer>
+  </section>
+</main>
+<ng-template #arrivi>
+  <h2 mat-dialog-title>Ordini in arrivo</h2>
+  <mat-dialog-content *ngIf="dettaglio as a">
+    <p>{{a.descrizione}} · {{a.codice}}</p>
+    <div class="riga" *ngFor="let o of a.ordini">
+      <span>{{o.anno}}/{{o.serie}}/{{o.progressivo}} · {{o.data | date:'dd/MM/yyyy'}}</span>
+      <strong>{{o.residuo | number:'1.0-3'}} {{a.unita}}</strong>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end"><button mat-button mat-dialog-close>Chiudi</button></mat-dialog-actions>
+</ng-template>
+<ng-template #conferma>
+  <h2 mat-dialog-title>Riepilogo ordine · {{selezione.length}} articoli</h2>
+  <mat-dialog-content>
+    <strong>{{nome(filtro)}}</strong>
+    <p>Serie B · Magazzino B. Completa prezzi e condizioni in Plurima. L'ordine non sarà inviato al fornitore.</p>
+    <div class="riga" *ngFor="let a of selezione">
+      <span>{{a.descrizione}}<small>{{a.codice}}</small></span><strong>{{a.quantita | number:'1.0-3'}} {{a.unita}}</strong>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button mat-dialog-close>Modifica</button>
+    <button mat-raised-button color="primary" [mat-dialog-close]="true">Crea ordine fornitore</button>
+  </mat-dialog-actions>
+</ng-template>

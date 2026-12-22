@@ -8,6 +8,10 @@ export class PermissionService {
 
   constructor(private auth: AuthService) {}
 
+  get canRiordinoMagazzino() {
+    return this.auth.hasPerm('riordino_magazzino.view');
+  }
+
   get canGestisciPrezziArticoli() {
     return this.auth.hasPerm('prezzi_articoli.view');
   }

@@ -1,4 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatTooltipHarness } from '@angular/material/tooltip/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 import { CommonModule } from '@angular/common';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MatIconModule } from '@angular/material/icon';
@@ -107,9 +111,9 @@ describe('DashboardComponent: contenuto visibile', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [DashboardComponent],
-      imports: [CommonModule, RouterTestingModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
+      imports: [CommonModule, RouterTestingModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule, MatTooltipModule, NoopAnimationsModule],
       providers: [
-        {provide: DashboardService, useValue: {get: () => of({ordiniAttivi: 12, daCodificare: null, daOrdinare: 8, prontoConsegna: 4, consegneDaProgrammare: 2, carichiDaProcessare: 1, senzaBolla: 0, archiviatiSenzaFirma: null, carichiPiuVecchi: [{anno: 2026, serie: '14', progressivo: 123, cliente: 'Cliente', dataCarico: null, giorni: null}]})}},
+        {provide: DashboardService, useValue: {get: () => of({ordiniAttivi: 12, daCodificare: null, daOrdinare: 8, prontoConsegna: 4, consegneDaProgrammare: 2, carichiDaProcessare: 1, senzaBolla: 0, archiviatiSenzaFirma: 9, carichiPiuVecchi: [{anno: 2026, serie: '14', progressivo: 123, cliente: 'Cliente', dataCarico: null, giorni: null}]})}},
         {provide: AuthService, useValue: {getCurrentUser: () => ({username: 'Anna'})}},
         {provide: PermissionService, useValue: {canViewOrdiniClienti: true, canViewLogistica: true}},
         {provide: OrdiniClientiStateService, useValue: {resetState: () => {}, setState: () => {}}}
@@ -129,6 +133,56 @@ describe('DashboardComponent: contenuto visibile', () => {
     expect(content.textContent).toContain('Data carico non disponibile');
     expect(content.querySelectorAll('.pending-order').length).toBe(1);
     expect(content.textContent).not.toContain('Archiviati senza firma');
+  });
+
+  it('rispetta i due permessi indipendenti e non duplica i collegamenti in Accesso rapido', () => {
+    const content = fixture.nativeElement as HTMLElement;
+    const perm = fixture.componentInstance.perm;
+    for (const [prezzi, riordino] of [[true,false],[false,true],[true,true],[false,false]]) {
+      Object.assign(perm, {canGestisciPrezziArticoli: prezzi, canRiordinoMagazzino: riordino});
+      fixture.detectChanges();
+      expect(!!content.querySelector('.counter-grid a[href="/prezzi-articoli"]')).toBe(prezzi);
+      expect(!!content.querySelector('.counter-grid a[href="/riordino-magazzino"]')).toBe(riordino);
+      expect(content.querySelector('.shortcuts a[href="/prezzi-articoli"], .shortcuts a[href="/riordino-magazzino"]')).toBeNull();
+    }
+  });
+
+  it('mostra la lista di carico anche come unico accesso rapido solo con il permesso dedicato', () => {
+    const content = fixture.nativeElement as HTMLElement;
+    expect(content.querySelector('a[href="/lista-carichi"]')).toBeNull();
+    Object.assign(fixture.componentInstance.perm, {canViewListaCarico:true, canViewOrdiniClienti:false, canViewLogistica:false});
+    fixture.detectChanges();
+    expect(content.querySelectorAll('.shortcut-grid a').length).toBe(1);
+    expect(content.querySelector('.shortcut-grid a[href="/lista-carichi"]')?.textContent).toContain('Lista di carico');
+  });
+
+  it('mostra le descrizioni al passaggio del mouse sulle tile', async () => {
+    Object.assign(fixture.componentInstance.perm, {canGestisciPrezziArticoli:true, canRiordinoMagazzino:true});
+    fixture.detectChanges();
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const tooltip = await loader.getAllHarnesses(MatTooltipHarness);
+    expect(tooltip.length).toBe(8);
+    for (const [indice, testo] of [[0,'attesa di ordinazione'],[6,'ricarichi'],[7,'giacenze']] as const) {
+      await tooltip[indice].show();
+      expect(await tooltip[indice].getTooltipText()).toContain(testo);
+      await tooltip[indice].hide();
+    }
+  });
+
+  it('con tutte le tile mostra Accesso rapido prima dei carichi e nella prima schermata desktop', () => {
+    const content = fixture.nativeElement as HTMLElement;
+    const c = fixture.componentInstance;
+    Object.assign(c.perm, {canGestisciPrezziArticoli:true, canRiordinoMagazzino:true,
+      canViewOrdiniFornitori:true, canViewListaCarico:true, canViewAppuntamenti:true, canViewAttivitaMontaggio:true});
+    c.data = {...c.data!, fattureDaEmettere:12, anomaliePagamento:2, daOrdinareModificati:4, daOrdinareConNote:3, daCodificare:1};
+    fixture.detectChanges();
+    expect(content.querySelectorAll('.counter-card').length).toBe(12);
+    expect(content.querySelectorAll('[matTooltip]').length).toBe(12);
+    expect(content.querySelectorAll('.shortcut-grid a').length).toBe(6);
+    content.style.width = '1080px';
+    const menu = content.querySelector('.shortcuts')!.getBoundingClientRect();
+    expect(menu.bottom - content.getBoundingClientRect().top).toBeLessThan(704);
+    expect(menu.bottom).toBeLessThan(content.querySelector('.pending-loads')!.getBoundingClientRect().top);
   });
 
   it('segnala le anomalie anche con zero ordini da fatturare e apre il filtro dedicato', () => {

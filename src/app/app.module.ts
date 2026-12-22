@@ -26,6 +26,7 @@ import {JwtModule} from "@auth0/angular-jwt";
 import {MatSnackBarModule} from "@angular/material/snack-bar";
 import {OrdineClienteComponent} from './components/ordine-cliente/ordine-cliente-list/ordine-cliente.component';
 import {ArticoloComponent} from './components/ordine-cliente/articolo/articolo.component';
+import { RiordinoMagazzinoComponent } from './components/riordino-magazzino/riordino-magazzino.component';
 import { PrezziArticoliComponent } from './components/prezzi-articoli/prezzi-articoli.component';
 import { RicaricoDeselezionatiDialogComponent } from './components/prezzi-articoli/ricarico-deselezionati-dialog.component';
 import {MatDialogModule} from "@angular/material/dialog";
@@ -153,7 +154,7 @@ export const DateFormats = {
     OrdiniNoteDaOrdinareComponent,
     AppComponent,
     DashboardComponent, LoginComponent, NavigationComponent, OrdineClienteComponent,
-    ArticoloComponent, PrezziArticoliComponent, RicaricoDeselezionatiDialogComponent, StoricoPrezziDialogComponent, SnackbarComponent, FirmaDialogComponent, InviaEmailComponent,
+    RiordinoMagazzinoComponent, ArticoloComponent, PrezziArticoliComponent, RicaricoDeselezionatiDialogComponent, StoricoPrezziDialogComponent, SnackbarComponent, FirmaDialogComponent, InviaEmailComponent,
     HistoryDialogComponent, ConfirmDialogComponent, OafListComponent, OafDettaglioComponent,
     WarnDialogComponent, AddFornitoreDialogComponent, ResetPasswordComponent, UserListComponent,
     UserDetailComponent,
