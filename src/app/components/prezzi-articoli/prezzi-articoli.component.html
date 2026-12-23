@@ -1,6 +1,7 @@
 <main class="prezzi-page" *ngIf="perm.canGestisciPrezziArticoli; else accessoNegato">
   <header class="page-header">
     <div><span class="eyebrow">Listini</span><h1>Prezzi articoli</h1><p>Articoli con giacenza totale maggiore di zero, in tutti i magazzini.</p></div>
+    <button mat-stroked-button color="primary" routerLink="/dashboard"><mat-icon>arrow_back</mat-icon>Dashboard</button>
   </header>
 
   <mat-card class="ricerca-card">

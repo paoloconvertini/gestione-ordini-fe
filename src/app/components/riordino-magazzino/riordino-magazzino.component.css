@@ -1,4 +1,6 @@
 main { padding:24px; color:#263247; }
+.pagina-header { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+.pagina-header button { flex:0 0 auto; min-height:44px; border-radius:8px; }
 header span { color:#68758a; font-size:12px; text-transform:uppercase; letter-spacing:.09em; }
 h1 { margin:4px 0; font-size:27px; font-weight:600; }
 .filtri h2 { margin:0; font-size:18px; }
@@ -14,6 +16,7 @@ form { align-items:flex-end; }
 .azioni { gap:10px; min-height:56px; }
 form button, footer button { min-height:46px; }
 .filtri { margin:22px 0 14px; }
+.filtri mat-checkbox { align-self:center; margin-top:22px; }
 .filtri div { margin-right:auto; }
 .tabella { overflow:auto; max-height:60vh; padding:0; }
 table { width:100%; border-collapse:separate; border-spacing:0; font-variant-numeric:tabular-nums; }
@@ -25,10 +28,36 @@ th:nth-child(2), td:nth-child(2) { text-align:left; white-space:normal; min-widt
 input[type=number] { width:105px; padding:8px; border:1px solid #b7c3d6; border-radius:6px; text-align:right; font:inherit; }
 input.invalido { border-color:#ae2335; }
 .errore { color:#ae2335; }
+.warning, button.warning { color:#876021; }
 .esito { padding:16px; background:#e1f6ed; color:#11583d; }
 footer, .riga { justify-content:space-between; }
 footer { margin-top:12px; background:white; position:sticky; bottom:0; z-index:3; }
 .riga { padding:12px 0; border-top:1px solid #e3e8ef; }
+.riepilogo-titolo { margin:0; padding:24px 24px 12px; color:#263247; font-size:20px; font-weight:600; }
+.riepilogo-contenuto { min-width:min(560px,calc(100vw - 48px)); max-width:680px; padding:0 24px 8px; color:#263247; }
+.riepilogo-fornitore { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 16px; border:1px solid #e3e8ef; border-radius:10px; background:#f7f8fb; }
+.riepilogo-fornitore > div { display:flex; flex-direction:column; gap:4px; }
+.riepilogo-fornitore small, .riepilogo-descrizione small { margin:0; color:#68758a; }
+.riepilogo-fornitore > div > strong { font-size:15px; }
+.riepilogo-badge { flex:0 0 auto; padding:5px 9px; border-radius:16px; background:#edf0f7; color:#47546c; font-size:12px; font-weight:600; }
+.riepilogo-nota { display:flex; align-items:flex-start; gap:10px; margin:14px 0; padding:12px; border-radius:8px; background:#eef1fd; color:#47546c; font-size:13px; line-height:1.45; }
+.riepilogo-nota mat-icon { flex:0 0 auto; color:#5265ad; }
+.riepilogo-elenco { max-height: min(38vh,360px); overflow:auto; }
+.riepilogo-articolo { gap:20px; padding:13px 4px; }
+.riepilogo-descrizione { min-width:0; }
+.riepilogo-descrizione > strong { display:block; font-size:14px; font-weight:500; line-height:1.4; white-space:normal; }
+.riepilogo-quantita { display:flex; align-items:baseline; gap:5px; flex:0 0 auto; font-size:16px; font-variant-numeric:tabular-nums; }
+.riepilogo-quantita small { display:inline; margin:0; font-size:12px; }
+.riepilogo-azioni { gap:8px; padding:12px 24px 20px; }
+.riepilogo-azioni button { min-height:44px; border-radius:8px; }
+.riepilogo-azioni button mat-icon { margin-right:6px; }
 @media(max-width:700px) { main { padding:12px; } footer button { width:100%; }
   .campi { grid-template-columns:minmax(0,1fr) 112px; gap:8px; }
-  .azioni { min-height:0; } }
+  .azioni { min-height:0; }
+  .filtri mat-checkbox { margin-top:0; }
+  .riepilogo-titolo { padding:20px 16px 10px; }
+  .riepilogo-contenuto { min-width:0; padding:0 16px 8px; }
+  .riepilogo-azioni { padding:10px 16px 16px; flex-wrap:wrap; }
+  .riepilogo-azioni button { flex:1 1 auto; }
+  .pagina-header { align-items:flex-start; }
+  .pagina-header button { margin-top:4px; } }

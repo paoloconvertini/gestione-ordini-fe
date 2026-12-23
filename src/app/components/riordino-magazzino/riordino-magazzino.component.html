@@ -1,7 +1,7 @@
 <main>
-  <header><span>Acquisti</span><h1>Reintegro scorte</h1>
+  <header class="pagina-header"><div><span>Acquisti</span><h1>Reintegro scorte</h1>
     <p>Confronta gli scarichi del periodo con la giacenza di tutti i magazzini e gli ordini ancora in arrivo.</p>
-  </header>
+  </div><button mat-stroked-button color="primary" routerLink="/dashboard"><mat-icon>arrow_back</mat-icon>Dashboard</button></header>
   <mat-card>
     <form (ngSubmit)="cerca()">
       <div class="campi">
@@ -41,22 +41,26 @@
   <section *ngIf="situazione as s">
     <div class="filtri">
       <div><h2>{{nome(filtro)}}</h2>{{visibili.length}} articoli · Dal {{s.dal | date:'dd/MM/yyyy'}} al {{s.al | date:'dd/MM/yyyy'}}</div>
-      <mat-checkbox [(ngModel)]="senzaScarichi" (change)="mostraSenzaScarichi($event.checked)" [disabled]="occupato">Mostra anche senza scarichi</mat-checkbox>
-      <mat-checkbox [(ngModel)]="soloProposte" (change)="filtra()" [disabled]="occupato">Solo da riordinare</mat-checkbox>
+      <mat-checkbox color="primary" [(ngModel)]="senzaScarichi" (change)="mostraSenzaScarichi($event.checked)" [disabled]="occupato">Mostra anche senza scarichi</mat-checkbox>
+      <mat-checkbox color="primary" [(ngModel)]="soloProposte" (change)="filtra()" [disabled]="occupato">Solo da riordinare</mat-checkbox>
     </div>
     <p *ngIf="!visibili.length">Nessun articolo con questi filtri.</p>
     <div class="tabella" *ngIf="visibili.length">
       <table>
-        <thead><tr><th>Includi</th><th>Articolo</th><th>UM</th><th>Carichi</th><th>Scarichi</th><th>Giacenza</th><th>In arrivo</th><th>Da ordinare</th></tr></thead>
+        <thead><tr><th>Includi</th><th>Articolo</th><th>UM</th><th>Carichi</th><th>Scarichi</th><th>Giacenza</th><th>In arrivo nel periodo</th><th>Ordini in arrivo precedenti</th><th>Da ordinare</th></tr></thead>
         <tbody>
         <tr *ngFor="let a of visibili | slice:pagina*dimensione:(pagina+1)*dimensione" [class.scelto]="a.selezionato">
-          <td><mat-checkbox [aria-label]="'Includi '+a.codice" [(ngModel)]="a.selezionato" [disabled]="occupato" (change)="aggiornaSelezione()"></mat-checkbox></td>
+          <td><mat-checkbox color="primary" [aria-label]="'Includi '+a.codice" [(ngModel)]="a.selezionato" [disabled]="occupato" (change)="aggiornaSelezione()"></mat-checkbox></td>
           <td><strong>{{a.descrizione}}</strong><small>{{a.codice}}</small></td>
           <td>{{a.unita}}</td><td>{{a.carichi | number:'1.0-3'}}</td><td>{{a.scarichi | number:'1.0-3'}}</td>
           <td [class.errore]="a.giacenza < 0">{{a.giacenza | number:'1.0-3'}}</td>
           <td><button mat-button color="primary" *ngIf="a.ordini.length; else zero"
                       (click)="dettaglio=a; dialog.open(arrivi,{width:'560px'})">{{a.inArrivo | number:'1.0-3'}} <mat-icon>expand_more</mat-icon></button>
             <ng-template #zero>0</ng-template></td>
+          <td><button mat-button *ngIf="a.ordiniPrecedenti.length; else noPrecedenti" class="warning"
+                      (click)="dettaglio=a; dialog.open(arriviPrecedenti,{width:'560px'})">
+              <mat-icon>warning_amber</mat-icon>{{a.inArrivoPrecedenti | number:'1.0-3'}} <mat-icon>expand_more</mat-icon>
+            </button><ng-template #noPrecedenti>0</ng-template></td>
           <td><input type="number" min="0" step="0.001" [attr.aria-label]="'Quantità '+a.codice" [ngModel]="a.quantita"
                      (ngModelChange)="modifica(a,$event)" [disabled]="occupato" [class.invalido]="a.selezionato && !valida(a)">
             <small *ngIf="a.quantita !== a.proposta">Proposta {{a.proposta | number:'1.0-3'}}</small></td>
@@ -68,7 +72,7 @@
                    [pageSizeOptions]="[50,100,200]" (page)="pagina=$event.pageIndex; dimensione=$event.pageSize"></mat-paginator>
     <footer>
       <div><strong>{{selezione.length}} articoli selezionati</strong>
-        <small *ngIf="!selezione.length || puoCreare">Proposta = scarichi − giacenza − in arrivo. Le righe nascoste dai filtri sono escluse.</small>
+        <small *ngIf="!selezione.length || puoCreare">Proposta = scarichi − giacenza − ordini in arrivo nel periodo. Gli ordini precedenti sono segnalati a parte.</small>
         <small class="errore" *ngIf="selezione.length && !puoCreare && !occupato">Inserisci quantità positive con massimo tre decimali.</small>
       </div>
       <button mat-raised-button color="primary" (click)="riepilogo(conferma)" [disabled]="!puoCreare">Rivedi ordine</button>
@@ -86,17 +90,35 @@
   </mat-dialog-content>
   <mat-dialog-actions align="end"><button mat-button mat-dialog-close>Chiudi</button></mat-dialog-actions>
 </ng-template>
-<ng-template #conferma>
-  <h2 mat-dialog-title>Riepilogo ordine · {{selezione.length}} articoli</h2>
-  <mat-dialog-content>
-    <strong>{{nome(filtro)}}</strong>
-    <p>Serie B · Magazzino B. Completa prezzi e condizioni in Plurima. L'ordine non sarà inviato al fornitore.</p>
-    <div class="riga" *ngFor="let a of selezione">
-      <span>{{a.descrizione}}<small>{{a.codice}}</small></span><strong>{{a.quantita | number:'1.0-3'}} {{a.unita}}</strong>
+<ng-template #arriviPrecedenti>
+  <h2 mat-dialog-title>Ordini in arrivo precedenti</h2>
+  <mat-dialog-content *ngIf="dettaglio as a">
+    <p class="warning">Questi ordini sono esclusi dal calcolo della proposta. Verifica se sono ancora attesi.</p>
+    <p>{{a.descrizione}} · {{a.codice}}</p>
+    <div class="riga" *ngFor="let o of a.ordiniPrecedenti">
+      <span>{{o.anno}}/{{o.serie}}/{{o.progressivo}} · {{o.data | date:'dd/MM/yyyy'}}</span>
+      <strong>{{o.residuo | number:'1.0-3'}} {{a.unita}}</strong>
     </div>
   </mat-dialog-content>
-  <mat-dialog-actions align="end">
-    <button mat-button mat-dialog-close>Modifica</button>
-    <button mat-raised-button color="primary" [mat-dialog-close]="true">Crea ordine fornitore</button>
+  <mat-dialog-actions align="end"><button mat-button mat-dialog-close>Chiudi</button></mat-dialog-actions>
+</ng-template>
+<ng-template #conferma>
+  <h2 mat-dialog-title class="riepilogo-titolo">Rivedi ordine fornitore</h2>
+  <mat-dialog-content class="riepilogo-contenuto">
+    <section class="riepilogo-fornitore">
+      <div><small>Fornitore</small><strong>{{nome(filtro)}}</strong></div>
+      <span class="riepilogo-badge">{{selezione.length}} {{selezione.length === 1 ? 'articolo' : 'articoli'}}</span>
+    </section>
+    <p class="riepilogo-nota"><mat-icon>info_outline</mat-icon>Ordine in serie B, magazzino B. Prezzi e condizioni si completano in Plurima. L'ordine non viene inviato al fornitore.</p>
+    <div class="riepilogo-elenco">
+      <div class="riga riepilogo-articolo" *ngFor="let a of selezione">
+        <span class="riepilogo-descrizione"><strong>{{a.descrizione}}</strong><small>{{a.codice}}</small></span>
+        <strong class="riepilogo-quantita">{{a.quantita | number:'1.0-3'}} <small>{{a.unita}}</small></strong>
+      </div>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end" class="riepilogo-azioni">
+    <button mat-stroked-button mat-dialog-close>Indietro</button>
+    <button mat-raised-button color="primary" [mat-dialog-close]="true"><mat-icon>add_shopping_cart</mat-icon>Crea ordine</button>
   </mat-dialog-actions>
 </ng-template>

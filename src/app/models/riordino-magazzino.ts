@@ -20,6 +20,8 @@ export interface ArticoloRiordino {
   inArrivo: number;
   proposta: number;
   ordini: (OrdineRiordino & {data: string; residuo: number})[];
+  inArrivoPrecedenti: number;
+  ordiniPrecedenti: (OrdineRiordino & {data: string | null; residuo: number})[];
 }
 
 export interface SituazioneRiordino {

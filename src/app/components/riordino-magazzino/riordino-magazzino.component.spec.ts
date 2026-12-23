@@ -18,7 +18,8 @@ import {RiordinoMagazzinoService} from '../../services/riordino-magazzino/riordi
 describe('Reintegro scorte', () => {
   const fornitore = {gruppo: 2351, conto: '000100', nome: 'Test'};
   const a = {codice: 'A', descrizione: 'Raccordo', unita: 'PZ', carichi: 180, scarichi: 277,
-    giacenza: 81, inArrivo: 50, proposta: 146, ordini: [{anno: 2026, serie: 'B', progressivo: 7, data: '2026-10-10', residuo: 50}]};
+    giacenza: 81, inArrivo: 50, proposta: 146, ordini: [{anno: 2026, serie: 'B', progressivo: 7, data: '2026-10-10', residuo: 50}],
+    inArrivoPrecedenti: 0, ordiniPrecedenti: []};
   let service: jasmine.SpyObj<RiordinoMagazzinoService>;
   beforeEach(async () => {
     service = jasmine.createSpyObj('RiordinoMagazzinoService', ['fornitori', 'cerca', 'crea']);

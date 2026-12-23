@@ -1,6 +1,6 @@
 {
   "name": "gestione-ordini",
-  "version": "5.2.24",
+  "version": "5.2.25",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
